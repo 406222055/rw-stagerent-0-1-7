@@ -2,6 +2,10 @@ const state = {
   inventory: [],
   orders: [],
   dashboard: {},
+  monthlyReport: null,
+  currentView: "dashboard",
+  reportYearMonth: null,
+  reportLoading: false,
 };
 
 const statusText = {
@@ -20,11 +24,55 @@ document.addEventListener("DOMContentLoaded", () => {
   end.setDate(end.getDate() + 2);
   document.querySelector("[name=startDate]").valueAsDate = start;
   document.querySelector("[name=endDate]").valueAsDate = end;
-  document.getElementById("refreshBtn").addEventListener("click", loadOverview);
+  document.getElementById("refreshBtn").addEventListener("click", handleRefresh);
   document.getElementById("statusFilter").addEventListener("change", renderOrders);
   document.getElementById("orderForm").addEventListener("submit", createOrder);
+
+  document.querySelectorAll(".nav-tab").forEach(tab => {
+    tab.addEventListener("click", () => switchView(tab.dataset.view));
+  });
+
+  const now = new Date();
+  state.reportYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  document.getElementById("monthPicker").value = state.reportYearMonth;
+  document.getElementById("monthPicker").addEventListener("change", (e) => {
+    state.reportYearMonth = e.target.value;
+    loadMonthlyReport();
+  });
+  document.getElementById("prevMonth").addEventListener("click", () => changeMonth(-1));
+  document.getElementById("nextMonth").addEventListener("click", () => changeMonth(1));
+  document.getElementById("refreshReport").addEventListener("click", loadMonthlyReport);
+
   loadOverview();
 });
+
+function handleRefresh() {
+  if (state.currentView === "dashboard") {
+    loadOverview();
+  } else {
+    loadMonthlyReport();
+  }
+}
+
+function switchView(view) {
+  state.currentView = view;
+  document.querySelectorAll(".nav-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.view === view);
+  });
+  document.getElementById("dashboardView").hidden = view !== "dashboard";
+  document.getElementById("reportView").hidden = view !== "report";
+  if (view === "report") {
+    loadMonthlyReport();
+  }
+}
+
+function changeMonth(delta) {
+  const [year, month] = state.reportYearMonth.split("-").map(Number);
+  const date = new Date(year, month - 1 + delta, 1);
+  state.reportYearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  document.getElementById("monthPicker").value = state.reportYearMonth;
+  loadMonthlyReport();
+}
 
 async function loadOverview() {
   const data = await request("/api/overview");
@@ -193,4 +241,59 @@ function toast(message) {
   window.toastTimer = setTimeout(() => {
     box.hidden = true;
   }, 2600);
+}
+
+async function loadMonthlyReport() {
+  if (state.reportLoading) return;
+  state.reportLoading = true;
+  state.monthlyReport = null;
+  document.getElementById("reportLoading").hidden = false;
+  document.getElementById("reportContent").hidden = true;
+  try {
+    const data = await request(`/api/reports/monthly?yearMonth=${encodeURIComponent(state.reportYearMonth)}`);
+    state.monthlyReport = data;
+    renderMonthlyReport();
+  } finally {
+    state.reportLoading = false;
+    document.getElementById("reportLoading").hidden = true;
+    document.getElementById("reportContent").hidden = false;
+  }
+}
+
+function renderMonthlyReport() {
+  const report = state.monthlyReport;
+  if (!report) return;
+
+  const metrics = [
+    ["总出租收入", money.format(report.totalRentalIncome || 0)],
+    ["损耗扣款", money.format(report.damageFee || 0)],
+    ["取消费", money.format(report.cancelFee || 0)],
+    ["押金净余变化", money.format(report.depositNetChange || 0)],
+    ["已结算订单", `${report.settledOrderCount || 0} 单`],
+  ];
+  document.getElementById("reportMetrics").innerHTML = metrics.map(([label, value]) => `
+    <article class="metric"><span>${label}</span><strong>${value}</strong></article>
+  `).join("");
+
+  const equipmentDays = report.equipmentDays || [];
+  if (equipmentDays.length === 0) {
+    document.getElementById("equipmentDays").innerHTML = `<p class="empty">本月没有设备出租记录。</p>`;
+  } else {
+    const maxDays = Math.max(...equipmentDays.map(e => e.days), 1);
+    document.getElementById("equipmentDays").innerHTML = equipmentDays.map(item => {
+      const percent = (item.days / maxDays) * 100;
+      return `
+        <div class="equip-day-row">
+          <div class="equip-day-info">
+            <strong>${item.name}</strong>
+            <small>${item.equipmentId}</small>
+          </div>
+          <div class="equip-day-bar-wrap">
+            <div class="equip-day-bar" style="width: ${percent}%"></div>
+          </div>
+          <div class="equip-day-value">${item.days} 天·台</div>
+        </div>
+      `;
+    }).join("");
+  }
 }

@@ -13,45 +13,84 @@
         <h1>舞台设备租赁结算系统</h1>
         <p>订单、出库、归还损耗、押金结算和库存回滚</p>
       </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="dashboard">工作台</button>
+        <button class="nav-tab" data-view="report">月度报表</button>
+      </nav>
       <button id="refreshBtn" class="icon-button" title="刷新">↻</button>
     </header>
 
-    <section class="metrics" id="metrics"></section>
+    <section id="dashboardView">
+      <section class="metrics" id="metrics"></section>
 
-    <section class="layout">
-      <form id="orderForm" class="panel">
-        <h2>新建租赁订单</h2>
-        <label>客户名称<input name="clientName" required value="星河文化"></label>
-        <label>活动名称<input name="eventName" required value="品牌路演"></label>
-        <div class="two">
-          <label>开始日期<input name="startDate" type="date" required></label>
-          <label>结束日期<input name="endDate" type="date" required></label>
-        </div>
-        <div class="two">
-          <label>押金<input name="deposit" type="number" min="0" step="100" value="5000"></label>
-          <label>优惠<input name="discount" type="number" min="0" step="50" value="200"></label>
-        </div>
-        <div class="two">
-          <label>运输费<input name="transportFee" type="number" min="0" step="50" value="600"></label>
-          <label>搭建费<input name="setupFee" type="number" min="0" step="50" value="1200"></label>
-        </div>
-        <div class="inventory-picker" id="inventoryPicker"></div>
-        <button class="primary" type="submit">创建订单</button>
-      </form>
+      <section class="layout">
+        <form id="orderForm" class="panel">
+          <h2>新建租赁订单</h2>
+          <label>客户名称<input name="clientName" required value="星河文化"></label>
+          <label>活动名称<input name="eventName" required value="品牌路演"></label>
+          <div class="two">
+            <label>开始日期<input name="startDate" type="date" required></label>
+            <label>结束日期<input name="endDate" type="date" required></label>
+          </div>
+          <div class="two">
+            <label>押金<input name="deposit" type="number" min="0" step="100" value="5000"></label>
+            <label>优惠<input name="discount" type="number" min="0" step="50" value="200"></label>
+          </div>
+          <div class="two">
+            <label>运输费<input name="transportFee" type="number" min="0" step="50" value="600"></label>
+            <label>搭建费<input name="setupFee" type="number" min="0" step="50" value="1200"></label>
+          </div>
+          <div class="inventory-picker" id="inventoryPicker"></div>
+          <button class="primary" type="submit">创建订单</button>
+        </form>
 
-      <section class="panel orders-panel">
+        <section class="panel orders-panel">
+          <div class="section-head">
+            <h2>订单处理</h2>
+            <select id="statusFilter">
+              <option value="">全部状态</option>
+              <option value="reserved">待出库</option>
+              <option value="outbound">已出库</option>
+              <option value="returned">待结算</option>
+              <option value="settled">已结算</option>
+              <option value="canceled">已取消</option>
+            </select>
+          </div>
+          <div id="orders" class="orders"></div>
+        </section>
+      </section>
+    </section>
+
+    <section id="reportView" hidden>
+      <section class="panel report-panel">
         <div class="section-head">
-          <h2>订单处理</h2>
-          <select id="statusFilter">
-            <option value="">全部状态</option>
-            <option value="reserved">待出库</option>
-            <option value="outbound">已出库</option>
-            <option value="returned">待结算</option>
-            <option value="settled">已结算</option>
-            <option value="canceled">已取消</option>
-          </select>
+          <h2>月度营收报表</h2>
+          <div class="report-controls">
+            <button class="secondary" id="prevMonth" title="上月">←</button>
+            <input type="month" id="monthPicker">
+            <button class="secondary" id="nextMonth" title="下月">→</button>
+            <button class="secondary" id="refreshReport" title="刷新">刷新</button>
+          </div>
         </div>
-        <div id="orders" class="orders"></div>
+        <div id="reportLoading" class="report-loading" hidden>
+          <div class="spinner"></div>
+          <span>加载中...</span>
+        </div>
+        <div id="reportContent">
+          <section class="metrics" id="reportMetrics"></section>
+          <section class="panel">
+            <h3>设备出租天数统计</h3>
+            <div id="equipmentDays" class="equipment-days"></div>
+          </section>
+          <section class="panel">
+            <h3>说明</h3>
+            <ul class="report-notes">
+              <li>收入按<strong>结算日期</strong>归属当月，而非出库日期</li>
+              <li>押金净余变化 = 收取押金 - 退还押金</li>
+              <li>数据从订单实时聚合，刷新后与订单保持一致</li>
+            </ul>
+          </section>
+        </div>
       </section>
     </section>
   </main>

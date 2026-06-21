@@ -125,6 +125,199 @@
       ],
       "createdAt": "2026-06-21T14:19:50+08:00",
       "updatedAt": "2026-06-21T14:19:50+08:00"
+    },
+    {
+      "id": "SR-0003",
+      "clientName": "星光传媒",
+      "eventName": "年度颁奖盛典",
+      "startDate": "2026-06-10",
+      "endDate": "2026-06-12",
+      "status": "settled",
+      "deposit": 12000,
+      "transportFee": 1500,
+      "setupFee": 3000,
+      "discount": 500,
+      "lines": [
+        {
+          "equipmentId": "truss-01",
+          "quantity": 4
+        },
+        {
+          "equipmentId": "beam-01",
+          "quantity": 8
+        },
+        {
+          "equipmentId": "audio-01",
+          "quantity": 2
+        }
+      ],
+      "charges": [],
+      "damageFee": 1800,
+      "overdueFee": 0,
+      "refundAmount": 0,
+      "payableAmount": 0,
+      "cancelFee": 0,
+      "settlementNote": "财务确认",
+      "events": [
+        {
+          "at": "2026-06-08T10:00:00+08:00",
+          "action": "创建订单",
+          "note": "年度颁奖盛典设备租赁"
+        },
+        {
+          "at": "2026-06-10T08:00:00+08:00",
+          "action": "确认出库",
+          "note": "设备已送达现场"
+        },
+        {
+          "at": "2026-06-13T18:00:00+08:00",
+          "action": "归还登记",
+          "note": "1套灯架轻微变形"
+        },
+        {
+          "at": "2026-06-15T14:30:00+08:00",
+          "action": "完成结算",
+          "note": "已计算应收和押金退还"
+        }
+      ],
+      "createdAt": "2026-06-08T10:00:00+08:00",
+      "updatedAt": "2026-06-15T14:30:00+08:00"
+    },
+    {
+      "id": "SR-0004",
+      "clientName": "盛世展览",
+      "eventName": "春季车展",
+      "startDate": "2026-05-15",
+      "endDate": "2026-05-18",
+      "status": "settled",
+      "deposit": 8000,
+      "transportFee": 900,
+      "setupFee": 1800,
+      "discount": 0,
+      "lines": [
+        {
+          "equipmentId": "led-01",
+          "quantity": 20
+        },
+        {
+          "equipmentId": "audio-01",
+          "quantity": 1
+        }
+      ],
+      "charges": [],
+      "damageFee": 0,
+      "overdueFee": 0,
+      "refundAmount": 0,
+      "payableAmount": 0,
+      "cancelFee": 0,
+      "settlementNote": "",
+      "events": [
+        {
+          "at": "2026-05-10T09:00:00+08:00",
+          "action": "创建订单",
+          "note": "车展LED屏租赁"
+        },
+        {
+          "at": "2026-05-15T07:30:00+08:00",
+          "action": "确认出库",
+          "note": "设备已安装调试"
+        },
+        {
+          "at": "2026-05-19T20:00:00+08:00",
+          "action": "归还登记",
+          "note": "设备完好无损"
+        },
+        {
+          "at": "2026-05-20T11:00:00+08:00",
+          "action": "完成结算",
+          "note": "费用已结清"
+        }
+      ],
+      "createdAt": "2026-05-10T09:00:00+08:00",
+      "updatedAt": "2026-05-20T11:00:00+08:00"
+    },
+    {
+      "id": "SR-0005",
+      "clientName": "旧版订单测试",
+      "eventName": "历史活动",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-03",
+      "status": "settled",
+      "deposit": 5000,
+      "transportFee": 500,
+      "setupFee": 800,
+      "discount": 100,
+      "lines": [
+        {
+          "equipmentId": "beam-01",
+          "quantity": 6
+        }
+      ],
+      "charges": [],
+      "damageFee": 0,
+      "overdueFee": 0,
+      "refundAmount": 0,
+      "payableAmount": 0,
+      "cancelFee": 0,
+      "settlementNote": "旧版订单，无结算事件记录",
+      "events": [
+        {
+          "at": "2026-06-01T09:00:00+08:00",
+          "action": "创建订单",
+          "note": "旧版系统订单"
+        },
+        {
+          "at": "2026-06-01T14:00:00+08:00",
+          "action": "确认出库",
+          "note": ""
+        },
+        {
+          "at": "2026-06-04T10:00:00+08:00",
+          "action": "归还登记",
+          "note": ""
+        }
+      ],
+      "createdAt": "2026-06-01T09:00:00+08:00",
+      "updatedAt": "2026-06-05T16:00:00+08:00"
+    },
+    {
+      "id": "SR-0006",
+      "clientName": "取消订单测试",
+      "eventName": "临时取消的活动",
+      "startDate": "2026-06-20",
+      "endDate": "2026-06-21",
+      "status": "canceled",
+      "deposit": 4000,
+      "transportFee": 0,
+      "setupFee": 0,
+      "discount": 0,
+      "lines": [
+        {
+          "equipmentId": "truss-01",
+          "quantity": 2
+        }
+      ],
+      "charges": [],
+      "damageFee": 0,
+      "overdueFee": 0,
+      "refundAmount": 0,
+      "payableAmount": 0,
+      "cancelFee": 800,
+      "settlementNote": "",
+      "events": [
+        {
+          "at": "2026-06-18T10:00:00+08:00",
+          "action": "创建订单",
+          "note": "临时活动预订"
+        },
+        {
+          "at": "2026-06-19T15:00:00+08:00",
+          "action": "取消订单",
+          "note": "客户活动取消"
+        }
+      ],
+      "createdAt": "2026-06-18T10:00:00+08:00",
+      "updatedAt": "2026-06-19T15:00:00+08:00"
     }
   ]
 }

@@ -132,6 +132,27 @@ type Overview struct {
 	Dashboard Dashboard   `json:"dashboard"`
 }
 
+type EquipmentRentalDays struct {
+	EquipmentID string `json:"equipmentId"`
+	Name        string `json:"name"`
+	Days        int    `json:"days"`
+}
+
+type MonthlyReport struct {
+	YearMonth         string                `json:"yearMonth"`
+	TotalRentalIncome float64               `json:"totalRentalIncome"`
+	DamageFee         float64               `json:"damageFee"`
+	CancelFee         float64               `json:"cancelFee"`
+	DepositNetChange  float64               `json:"depositNetChange"`
+	EquipmentDays     []EquipmentRentalDays `json:"equipmentDays"`
+	OrderCount        int                   `json:"orderCount"`
+	SettledOrderCount int                   `json:"settledOrderCount"`
+}
+
+type MonthlyReportRequest struct {
+	YearMonth string `json:"yearMonth"`
+}
+
 func main() {
 	initLog()
 	app, err := NewApp()
@@ -142,6 +163,7 @@ func main() {
 	mux.HandleFunc("/api/overview", app.handleOverview)
 	mux.HandleFunc("/api/orders", app.handleOrders)
 	mux.HandleFunc("/api/orders/", app.handleOrderAction)
+	mux.HandleFunc("/api/reports/monthly", app.handleMonthlyReport)
 	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(baseDir, "..", "frontend"))))
 	log.Printf("stage-rent listening on http://%s", listenAddr)
 	if err := http.ListenAndServe(listenAddr, mux); err != nil {
@@ -317,6 +339,102 @@ func (a *App) handleOrderAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, a.data.Orders[index])
+}
+
+func (a *App) handleMonthlyReport(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "只支持 GET")
+		return
+	}
+	yearMonth := r.URL.Query().Get("yearMonth")
+	if yearMonth == "" {
+		now := time.Now()
+		yearMonth = fmt.Sprintf("%04d-%02d", now.Year(), int(now.Month()))
+	}
+	if _, err := time.Parse("2006-01", yearMonth); err != nil {
+		writeError(w, http.StatusBadRequest, "月份格式不正确，应为 YYYY-MM")
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.recalculateAllLocked()
+	report := a.monthlyReportLocked(yearMonth)
+	writeJSON(w, report)
+}
+
+func (a *App) monthlyReportLocked(yearMonth string) MonthlyReport {
+	report := MonthlyReport{
+		YearMonth:     yearMonth,
+		EquipmentDays: []EquipmentRentalDays{},
+	}
+	equipmentDaysMap := map[string]int{}
+	equipmentNameMap := map[string]string{}
+	for _, eq := range a.data.Inventory {
+		equipmentNameMap[eq.ID] = eq.Name
+	}
+	for _, order := range a.data.Orders {
+		report.OrderCount++
+		settleDate := getSettlementDate(&order)
+		orderMonth := settleDate.Format("2006-01")
+		if orderMonth != yearMonth {
+			continue
+		}
+		if order.Status == StatusSettled {
+			report.SettledOrderCount++
+			rent := 0.0
+			for _, line := range order.Lines {
+				eq := a.findEquipmentLocked(line.EquipmentID)
+				if eq != nil {
+					days, err := rentalDays(order.StartDate, order.EndDate)
+					if err != nil {
+						days = 1
+					}
+					rent += eq.DailyRate * float64(line.Quantity) * float64(days)
+					equipmentDaysMap[line.EquipmentID] += days * line.Quantity
+				}
+			}
+			report.TotalRentalIncome += rent + order.TransportFee + order.SetupFee - order.Discount
+			report.DamageFee += order.DamageFee
+			report.DepositNetChange += order.Deposit - order.RefundAmount
+		}
+		if order.Status == StatusCanceled {
+			report.SettledOrderCount++
+			report.CancelFee += order.CancelFee
+			report.DepositNetChange += order.Deposit - order.RefundAmount
+		}
+	}
+	for eqID, days := range equipmentDaysMap {
+		report.EquipmentDays = append(report.EquipmentDays, EquipmentRentalDays{
+			EquipmentID: eqID,
+			Name:        equipmentNameMap[eqID],
+			Days:        days,
+		})
+	}
+	sort.Slice(report.EquipmentDays, func(i, j int) bool {
+		return report.EquipmentDays[i].Days > report.EquipmentDays[j].Days
+	})
+	report.TotalRentalIncome = round(report.TotalRentalIncome)
+	report.DamageFee = round(report.DamageFee)
+	report.CancelFee = round(report.CancelFee)
+	report.DepositNetChange = round(report.DepositNetChange)
+	return report
+}
+
+func getSettlementDate(order *Order) time.Time {
+	for _, event := range order.Events {
+		if event.Action == "完成结算" || event.Action == "取消订单" {
+			if t, err := time.Parse(time.RFC3339, event.At); err == nil {
+				return t
+			}
+		}
+	}
+	if t, err := time.Parse(time.RFC3339, order.UpdatedAt); err == nil {
+		return t
+	}
+	if t, err := time.Parse(time.RFC3339, order.CreatedAt); err == nil {
+		return t
+	}
+	return time.Now()
 }
 
 func (a *App) createOrderLocked(req CreateOrderRequest) (Order, error) {
