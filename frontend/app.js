@@ -6,6 +6,7 @@ const state = {
   currentView: "dashboard",
   reportYearMonth: null,
   reportLoading: false,
+  reportRequestSeq: 0,
 };
 
 const statusText = {
@@ -244,19 +245,32 @@ function toast(message) {
 }
 
 async function loadMonthlyReport() {
-  if (state.reportLoading) return;
+  const targetMonth = state.reportYearMonth;
+  const mySeq = ++state.reportRequestSeq;
+
   state.reportLoading = true;
   state.monthlyReport = null;
   document.getElementById("reportLoading").hidden = false;
   document.getElementById("reportContent").hidden = true;
+
   try {
-    const data = await request(`/api/reports/monthly?yearMonth=${encodeURIComponent(state.reportYearMonth)}`);
+    const data = await request(`/api/reports/monthly?yearMonth=${encodeURIComponent(targetMonth)}`);
+    if (mySeq !== state.reportRequestSeq) {
+      return;
+    }
     state.monthlyReport = data;
     renderMonthlyReport();
+  } catch (err) {
+    if (mySeq !== state.reportRequestSeq) {
+      return;
+    }
+    toast("月度报表加载失败：" + (err.message || "未知错误"));
   } finally {
-    state.reportLoading = false;
-    document.getElementById("reportLoading").hidden = true;
-    document.getElementById("reportContent").hidden = false;
+    if (mySeq === state.reportRequestSeq) {
+      state.reportLoading = false;
+      document.getElementById("reportLoading").hidden = true;
+      document.getElementById("reportContent").hidden = false;
+    }
   }
 }
 
