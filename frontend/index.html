@@ -76,6 +76,14 @@
           <div class="spinner"></div>
           <span>加载中...</span>
         </div>
+        <div id="reportError" class="report-error" hidden>
+          <div class="report-error-icon">⚠</div>
+          <div class="report-error-text">
+            <strong>月度报表加载失败</strong>
+            <p id="reportErrorMsg">请稍后重试或选择其他月份。</p>
+          </div>
+          <button class="primary" id="retryReport">重新加载</button>
+        </div>
         <div id="reportContent">
           <section class="metrics" id="reportMetrics"></section>
           <section class="panel">

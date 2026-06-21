@@ -410,6 +410,46 @@ button {
   padding: 30px 20px;
 }
 
+.report-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  color: #991b1b;
+}
+
+.report-error-icon {
+  font-size: 28px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.report-error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-error-text strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: #991b1b;
+}
+
+.report-error-text p {
+  margin: 0;
+  font-size: 13px;
+  color: #7f1d1d;
+  line-height: 1.5;
+}
+
+.report-error .primary {
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   .layout, .metrics, #reportMetrics {
     grid-template-columns: 1fr;

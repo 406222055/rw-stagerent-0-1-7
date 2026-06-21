@@ -7,6 +7,7 @@ const state = {
   reportYearMonth: null,
   reportLoading: false,
   reportRequestSeq: 0,
+  reportError: null,
 };
 
 const statusText = {
@@ -43,6 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("prevMonth").addEventListener("click", () => changeMonth(-1));
   document.getElementById("nextMonth").addEventListener("click", () => changeMonth(1));
   document.getElementById("refreshReport").addEventListener("click", loadMonthlyReport);
+  document.getElementById("retryReport").addEventListener("click", loadMonthlyReport);
 
   loadOverview();
 });
@@ -250,8 +252,12 @@ async function loadMonthlyReport() {
 
   state.reportLoading = true;
   state.monthlyReport = null;
+  state.reportError = null;
   document.getElementById("reportLoading").hidden = false;
+  document.getElementById("reportError").hidden = true;
   document.getElementById("reportContent").hidden = true;
+  document.getElementById("reportMetrics").innerHTML = "";
+  document.getElementById("equipmentDays").innerHTML = "";
 
   try {
     const data = await request(`/api/reports/monthly?yearMonth=${encodeURIComponent(targetMonth)}`);
@@ -259,19 +265,28 @@ async function loadMonthlyReport() {
       return;
     }
     state.monthlyReport = data;
+    state.reportError = null;
     renderMonthlyReport();
+    document.getElementById("reportContent").hidden = false;
   } catch (err) {
     if (mySeq !== state.reportRequestSeq) {
       return;
     }
-    toast("月度报表加载失败：" + (err.message || "未知错误"));
+    state.monthlyReport = null;
+    state.reportError = err.message || "未知错误";
+    renderReportError();
+    document.getElementById("reportError").hidden = false;
   } finally {
     if (mySeq === state.reportRequestSeq) {
       state.reportLoading = false;
       document.getElementById("reportLoading").hidden = true;
-      document.getElementById("reportContent").hidden = false;
     }
   }
+}
+
+function renderReportError() {
+  document.getElementById("reportErrorMsg").textContent =
+    state.reportError ? `错误信息：${state.reportError}，请稍后重试或选择其他月份。` : "请稍后重试或选择其他月份。";
 }
 
 function renderMonthlyReport() {
